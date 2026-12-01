@@ -2,16 +2,24 @@
 # Caddy manages TLS certificates and HTTP->HTTPS redirects automatically.
 
 beyondbox.net {
+    redir /planning https://planning.beyondbox.net/ permanent
+
     handle_path /planning/* {
-        reverse_proxy 127.0.0.1:3000 {
-            header_up X-Real-IP {remote_host}
-        }
+        redir https://planning.beyondbox.net{uri} permanent
     }
 
     handle {
         root * /www/sites/Beyondbox/public
         file_server {
             index index.htm index.html
+        }
+    }
+}
+
+planning.beyondbox.net {
+    handle {
+        reverse_proxy 127.0.0.1:3000 {
+            header_up X-Real-IP {remote_host}
         }
     }
 }
