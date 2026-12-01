@@ -8,13 +8,5 @@ readonly DEST=/etc/caddy/Caddyfile
 caddy validate --config "$SRC" --adapter caddyfile
 install -m 0644 "$SRC" "$DEST"
 
-# Cleanup from nginx/certbot setup (no-op once done)
-if systemctl is-active --quiet nginx; then
-    systemctl disable --now nginx
-fi
-if systemctl is-active --quiet certbot.timer; then
-    systemctl disable --now certbot.timer
-fi
-
 systemctl enable caddy
 systemctl reload-or-restart caddy

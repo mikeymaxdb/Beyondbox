@@ -1,6 +1,3 @@
-# Converted from nginx configs: beyondbox.net, kodenym.beyondbox.net
-# Caddy manages TLS certificates and HTTP->HTTPS redirects automatically.
-
 beyondbox.net {
     redir /planning https://planning.beyondbox.net/ permanent
 
@@ -24,7 +21,7 @@ planning.beyondbox.net {
     }
 }
 
-kodenym.beyondbox.net, kodenym.com {
+kodenym.com {
     handle /socket.io/* {
         reverse_proxy localhost:8081
     }
