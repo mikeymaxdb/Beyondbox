@@ -10,74 +10,76 @@
             * {
                 box-sizing: border-box;
             }
-            html, body {
+            html  {
+                height: 100%;
+            }
+            body {
                 margin: 0;
                 height: 100%;
                 background-color: #000;
                 font-family: sans-serif;
-            }
-            #Light {
-                width: 100%;
-                height: 100%;
-                transition: background-color 0.1s ease;
+                transition: background-color 0.25s linear;
+                display: grid;
+                place-items: center;
             }
             #Controls {
+                --size: 16rem;
+
                 display: flex;
+                flex-direction: column;
                 justify-content: center;
                 align-items: center;
-                position: absolute;
-                left: 50%;
-                transform: translateX(-50%);
-                bottom: 0;
-                margin-bottom: 2rem;
-                padding: 0.75rem 1rem;
-                border-radius: 1rem;
-                background-color: #eee;
-            }
-            #Controls span, #Controls input {
-                margin: 0 0.5rem;
-            }
-            #Controls button {
                 border-radius: 50%;
-                width: 3rem;
-                height: 3rem;
-                border: 1px #ccc solid;
-                background-color: #eee;
-                font-size: 2rem;
-                padding-top: 0.25rem;
+                color: #fff;
+                background-color: rgba(0, 0, 0, 0.5);
+                font-size: 1.5rem;
+                width: var(--size);
+                height: var(--size);
             }
-            #Controls button:hover {
-                background-color: #ddd;
+            #Controls input {
+                margin: 0 0.5rem;
+                width: 10rem
             }
         </style>
     </head>
     <body>
-        <div id="Light"></div>
         <div id="Controls">
-            <span>Brightness</span>
-            <input id="Brightness" type="range" min="30" max="100" value="80" oninput="updateColor()" />
-            <button onclick="toggleLight()">&#128161;</button>
-            <input id="Temperature" type="range" min="50" max="100" value="75" oninput="updateColor()" />
-            <span>Temperature</span>
+            <p>Temperature</p>
+            <input id="Temperature" type="range" min="1000" max="9500" value="3000" oninput="update()" />
+            <p id="Kelvin"></p>
         </div>
         <script>
-            let hue = 60;
-            let sat = 100;
-            let isOn = true;
+            const clamp = (value) => Math.round(Math.min(255, Math.max(0, value)))
+            const toCssColor = ({ r, g, b }) => `rgb(${r} ${g} ${b})`
 
-            function updateColor() {
-                const alpha = document.getElementById('Brightness').value
-                const lum = document.getElementById('Temperature').value
+            // Tanner Helland approximation of blackbody color
+            const kelvinToRgb = (kelvin) => {
+                const t = kelvin / 100
 
-                document.getElementById('Light').style.backgroundColor = isOn ? `hsl(${hue}, ${sat}%, ${lum}%, ${alpha}%)` : 'black';
+                const red = t <= 66
+                    ? 255
+                    : 329.698727446 * Math.pow(t - 60, -0.1332047592)
+
+                const green = t <= 66
+                    ? 99.4708025861 * Math.log(t) - 161.1195681661
+                    : 288.1221695283 * Math.pow(t - 60, -0.0755148492)
+
+                const blue = t >= 66
+                    ? 255
+                    : t <= 19
+                        ? 0
+                        : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+
+                return { r: clamp(red), g: clamp(green), b: clamp(blue) }
             }
 
-            function toggleLight() {
-                isOn = !isOn
-                updateColor()
+            function update() {
+                const kelvin = Number(document.getElementById('Temperature').value);
+                document.body.style.backgroundColor = toCssColor(kelvinToRgb(kelvin))
+                document.getElementById('Kelvin').textContent = `${kelvin}K`
             }
 
-            updateColor()
+            update()
         </script>
     </body>
 </html>
